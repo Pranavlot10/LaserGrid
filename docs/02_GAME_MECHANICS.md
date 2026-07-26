@@ -1,6 +1,6 @@
 # Game Mechanics
 
-## Objects
+## Current Mechanics
 
 ### Laser Source
 
@@ -11,7 +11,8 @@ Properties
 
 Behavior
 
-- Emits laser every frame.
+- Emits a laser.
+- Acts as the starting point of the laser path.
 
 ---
 
@@ -24,10 +25,17 @@ Properties
 
 Behavior
 
-- Reflects laser.
+- Reflects the laser.
 - Rotates 90° on tap.
+- Supports 4 orientations:
+  - 0°
+  - 90°
+  - 180°
+  - 270°
 
 ---
+
+## Upcoming Mechanics
 
 ### Target
 
@@ -38,7 +46,7 @@ Properties
 
 Behavior
 
-- Lights up when hit.
+- Lights up when hit by the correct laser.
 
 ---
 
@@ -46,7 +54,7 @@ Behavior
 
 Behavior
 
-- Blocks laser.
+- Blocks the laser.
 
 ---
 
@@ -54,7 +62,7 @@ Behavior
 
 Behavior
 
-- Splits one laser into two.
+- Splits one laser into two beams.
 
 ---
 
@@ -62,14 +70,30 @@ Behavior
 
 Behavior
 
-- Teleports laser.
+- Teleports the laser to another portal.
 
 ---
 
 ## Laser Rules
 
 - Travels in straight lines.
-- Stops at walls.
 - Reflects from mirrors.
-- Splits through splitters.
-- Changes color through filters.
+- Stops at board boundaries.
+- Stops at walls. (Upcoming)
+- Splits through splitters. (Upcoming)
+- Teleports through portals. (Upcoming)
+- Changes color through filters. (Future)
+
+---
+
+## Current Gameplay Flow
+
+Laser Source
+    ↓
+Laser Engine
+    ↓
+Reflection Logic
+    ↓
+Beam Segments
+    ↓
+Laser Renderer

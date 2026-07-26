@@ -1,5 +1,7 @@
 # Technical Architecture
 
+## Technologies
+
 Rendering
 
 - React Native Skia
@@ -14,7 +16,7 @@ Storage
 
 Input
 
-- Gesture Handler
+- React Native Gesture Handler
 
 Navigation
 
@@ -22,54 +24,58 @@ Navigation
 
 ---
 
-Folder Responsibilities
+## Folder Responsibilities
 
 engine/
 
-Rendering
+- Direction
+- Reflection
+- Laser Engine
+- Future Game Systems
 
-Input
+levels/
 
-Animation
+- Level Definitions
+- Future Campaign Levels
 
-Game Systems
+types/
 
-Utilities
-
----
-
-game/
-
-Levels
-
-Mechanics
-
-Objects
-
-Worlds
-
----
-
-screens/
-
-Menus
-
-Gameplay
-
-Settings
-
----
+- Shared Interfaces
+- Game Object Models
 
 components/
 
-Reusable UI Components
+- Board Rendering
+- Object Rendering
+- UI Components
+
+screens/
+
+- Gameplay
+- Menus
+- Settings
 
 ---
 
-Design Rule
+## Data Flow
 
-Game logic must never exist inside UI components.
+Level
+    ↓
+GameBoard
+    ↓
+LaserEngine
+    ↓
+Beam Segments
+    ↓
+LaserBeam Renderer
 
-UI should only display state.
+---
 
-The engine controls gameplay.
+## Design Rules
+
+- Game logic must never exist inside UI components.
+- Rendering components should never calculate gameplay.
+- Engine calculates game state.
+- UI only renders engine output.
+- Levels are data-driven.
+- Object positions are never hardcoded.
