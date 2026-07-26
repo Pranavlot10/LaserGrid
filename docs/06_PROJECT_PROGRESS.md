@@ -12,11 +12,11 @@ A puzzle game built with React Native and React Native Skia where players rotate
 
 ## Version
 
-v0.2.0
+v0.4.0
 
 ## Development Stage
 
-Core Gameplay Foundation
+Core Gameplay Foundation & Level Progression
 
 ---
 
@@ -106,19 +106,52 @@ Core Gameplay Foundation
 
 ---
 
+## Milestone 8
+
+✅ Target Object
+
+- Reusable Target component
+- Vector rendering with active/inactive states
+- Target hit detection in LaserEngine
+
+---
+
+## Milestone 9
+
+✅ Level Completion
+
+- Level completion detection in LaserEngine
+- Exposed levelCompleted state
+- Minimal level complete overlay UI
+
+---
+
+## Milestone 10
+
+✅ Level Manager
+
+- Levels index array export
+- Multi-level progression (Level 1, Level 2, Level 3)
+- LevelManager component managing level transitions
+- Next Level button & final Congratulations screen
+
+---
+
 # Current Architecture
 
 Game Flow
 
 Level
     ↓
+LevelManager
+    ↓
 GameBoard
     ↓
 LaserEngine
     ↓
-Beam Segments
+Beam Segments & Completion State
     ↓
-Laser Renderer
+Laser & Object Renderer
 
 ---
 
@@ -134,13 +167,13 @@ Implemented
 
 ✅ Mirror Rotation
 
+✅ Target Detection
+
+✅ Win/Completion Detection
+
 Pending
 
-⬜ Target
-
-⬜ Win Detection
-
-⬜ Multiple Mirrors
+⬜ Multiple Mirrors per level
 
 ⬜ Walls
 
@@ -155,6 +188,8 @@ Pending
 # Current Folder Structure
 
 src/
+
+game/
 
 engine/
 
@@ -174,33 +209,31 @@ Implemented
 
 - Laser Source
 - Rotatable Mirror
-- Laser Reflection
-- JSON Level Loading
+- Target Receiver
+- Laser Reflection & Target Hit Detection
+- Level Completion State
+- Multi-Level Progression (Levels 1-3)
 
 ---
 
 # Next Milestone
 
-Milestone 8
+Milestone 11
 
-Target Object
+Level Selection & Save Progress
 
 Goals
 
-- Render a reusable target
-- Add activated state
-- Detect laser hit
-- Light up when activated
+- Level selection menu
+- Save unlocked levels / progress (MMKV)
 
 ---
 
 # Future Milestones
 
-- Win Detection
-- Multiple Levels
-- Level Selection
-- Save Progress
 - Main Menu
+- Multiple Mirrors per level
+- New Game Objects (Walls, Splitters, Portals)
 - Sound Effects
 - Animations
 - Ads

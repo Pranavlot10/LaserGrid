@@ -33,10 +33,15 @@ engine/
 - Laser Engine
 - Future Game Systems
 
+game/
+
+- Level Manager
+- Progression Logic
+
 levels/
 
 - Level Definitions
-- Future Campaign Levels
+- Campaign Levels
 
 types/
 
@@ -46,7 +51,7 @@ types/
 components/
 
 - Board Rendering
-- Object Rendering
+- Object Rendering (Source, Mirror, Target)
 - UI Components
 
 screens/
@@ -61,13 +66,15 @@ screens/
 
 Level
     ↓
+LevelManager
+    ↓
 GameBoard
     ↓
 LaserEngine
     ↓
-Beam Segments
+Beam Segments & Completion State
     ↓
-LaserBeam Renderer
+Laser & Object Renderer
 
 ---
 
@@ -79,3 +86,4 @@ LaserBeam Renderer
 - UI only renders engine output.
 - Levels are data-driven.
 - Object positions are never hardcoded.
+- Level progression is owned by LevelManager.
