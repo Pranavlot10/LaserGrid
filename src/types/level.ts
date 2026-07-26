@@ -1,6 +1,6 @@
 import { Direction } from '../engine/Direction';
 
-export type GameObjectType = 'source' | 'mirror';
+export type GameObjectType = 'source' | 'mirror' | 'target';
 
 export interface BaseGameObject {
   id: string;
@@ -19,7 +19,11 @@ export interface MirrorObject extends BaseGameObject {
   rotation: number;
 }
 
-export type GameObject = LaserSourceObject | MirrorObject;
+export interface TargetObject extends BaseGameObject {
+  type: 'target';
+}
+
+export type GameObject = LaserSourceObject | MirrorObject | TargetObject;
 
 export interface Level {
   id: string;

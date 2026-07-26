@@ -3,7 +3,7 @@ import { Level } from '../types/level';
 
 /**
  * Level 1 Definition
- * Initial level configuration containing a 5x5 grid, a laser source at (2, 0), and a mirror at (2, 2).
+ * Configured with a 5x5 grid, a laser source at (2,0), a mirror at (2,2), and a target at (0,2).
  */
 export const level1: Level = {
   id: 'level-1',
@@ -23,6 +23,12 @@ export const level1: Level = {
       row: 2,
       col: 2,
       rotation: 0,
+    },
+    {
+      id: 'target-1',
+      type: 'target',
+      row: 0,
+      col: 2,
     },
   ],
 };

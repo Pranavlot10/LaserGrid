@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
-import { LayoutChangeEvent, StyleSheet, View } from 'react-native';
+import { LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { Canvas, Line, Rect } from '@shopify/react-native-skia';
 import { calculateLaserPath } from '../../engine/LaserEngine';
 import { level1 } from '../../levels/level1';
-import { LaserSourceObject, Level, MirrorObject } from '../../types/level';
+import { LaserSourceObject, Level, MirrorObject, TargetObject } from '../../types/level';
 import { LaserBeam } from './objects/LaserBeam';
 import { LaserSource } from './objects/LaserSource';
 import { Mirror } from './objects/Mirror';
+import { Target } from './objects/Target';
 
 export interface GameBoardProps {
   /**
@@ -106,8 +107,8 @@ export const GameBoard: React.FC<GameBoardProps> = ({
       }
     });
 
-  // Calculate laser path using level model and dynamic mirror rotation map
-  const beamSegments = calculateLaserPath({
+  // Calculate laser path, target activation map, and overall level completion state using LaserEngine
+  const { segments: beamSegments, targetHitMap, levelCompleted } = calculateLaserPath({
     level,
     mirrorRotations,
   });
@@ -171,6 +172,20 @@ export const GameBoard: React.FC<GameBoardProps> = ({
       );
     }
 
+    if (obj.type === 'target') {
+      const targetObj = obj as TargetObject;
+      const isHit = targetHitMap[targetObj.id] ?? false;
+      return (
+        <Target
+          key={targetObj.id}
+          row={targetObj.row}
+          col={targetObj.col}
+          cellSize={cellSize}
+          active={isHit}
+        />
+      );
+    }
+
     return null;
   });
 
@@ -205,6 +220,13 @@ export const GameBoard: React.FC<GameBoardProps> = ({
               {/* Layer 2: Level Objects */}
               {renderedObjects}
             </Canvas>
+
+            {/* Level Completion Overlay */}
+            {levelCompleted && (
+              <View style={styles.completionOverlay}>
+                <Text style={styles.completionText}>✓ LEVEL COMPLETE</Text>
+              </View>
+            )}
           </View>
         </GestureDetector>
       )}
@@ -222,5 +244,18 @@ const styles = StyleSheet.create({
   },
   canvas: {
     flex: 1,
+  },
+  completionOverlay: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(0, 0, 0, 0.75)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 10,
+  },
+  completionText: {
+    color: '#00E676',
+    fontSize: 26,
+    fontWeight: 'bold',
+    letterSpacing: 2,
   },
 });

@@ -1,4 +1,4 @@
-import { Level, LaserSourceObject, MirrorObject } from '../types/level';
+import { LaserSourceObject, Level, MirrorObject, TargetObject } from '../types/level';
 import { Direction, getDirectionVector } from './Direction';
 import { reflectLaser } from './Reflection';
 
@@ -32,16 +32,23 @@ export interface CalculateLaserPathParams {
   gridSize?: number;
 }
 
+export interface LaserEngineResult {
+  segments: BeamSegment[];
+  targetHitMap: Record<string, boolean>;
+  levelCompleted: boolean;
+}
+
 /**
  * Calculates all linear segments of the laser beam path from source to grid boundary,
- * taking into account reflections off mirrors along the path.
+ * evaluates target hits, and determines overall level completion state.
  */
-export function calculateLaserPath(params: CalculateLaserPathParams): BeamSegment[] {
+export function calculateLaserPath(params: CalculateLaserPathParams): LaserEngineResult {
   let source: LaserSourceConfig | undefined = params.source;
   let mirror: MirrorConfig | undefined = params.mirror;
   let gridSize = params.gridSize ?? 5;
+  const targets: TargetObject[] = [];
 
-  // Extract source and mirror configuration from Level object if provided
+  // Extract objects configuration from Level object if provided
   if (params.level) {
     gridSize = params.level.gridSize;
 
@@ -67,10 +74,16 @@ export function calculateLaserPath(params: CalculateLaserPathParams): BeamSegmen
         rotation,
       };
     }
+
+    params.level.objects.forEach((obj) => {
+      if (obj.type === 'target') {
+        targets.push(obj as TargetObject);
+      }
+    });
   }
 
   if (!source) {
-    return [];
+    return { segments: [], targetHitMap: {}, levelCompleted: false };
   }
 
   const segments: BeamSegment[] = [];
@@ -105,7 +118,7 @@ export function calculateLaserPath(params: CalculateLaserPathParams): BeamSegmen
           isSourceSegment: isFirstSegment,
           hitsBoardEdge: true,
         });
-        return segments;
+        break;
       }
 
       currR = nextR;
@@ -137,5 +150,40 @@ export function calculateLaserPath(params: CalculateLaserPathParams): BeamSegmen
     }
   }
 
-  return segments;
+  // Evaluate target activation for all targets in level
+  const targetHitMap: Record<string, boolean> = {};
+
+  targets.forEach((target) => {
+    let hit = false;
+    for (const segment of segments) {
+      const { startRow, startCol, endRow, endCol } = segment;
+
+      const minRow = Math.min(startRow, endRow);
+      const maxRow = Math.max(startRow, endRow);
+      const minCol = Math.min(startCol, endCol);
+      const maxCol = Math.max(startCol, endCol);
+
+      // Check if target coordinates fall anywhere along this segment line
+      if (
+        target.row >= minRow &&
+        target.row <= maxRow &&
+        target.col >= minCol &&
+        target.col <= maxCol
+      ) {
+        hit = true;
+        break;
+      }
+    }
+    targetHitMap[target.id] = hit;
+  });
+
+  // Level is completed if there is at least one target and all targets are active
+  const levelCompleted =
+    targets.length > 0 && targets.every((t) => targetHitMap[t.id] === true);
+
+  return {
+    segments,
+    targetHitMap,
+    levelCompleted,
+  };
 }
