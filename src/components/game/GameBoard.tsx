@@ -2,14 +2,19 @@ import React, { useState } from 'react';
 import { LayoutChangeEvent, StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { Canvas, Line, Rect } from '@shopify/react-native-skia';
+import { calculateLaserPath } from '../../engine/LaserEngine';
+import { level1 } from '../../levels/level1';
+import { LaserSourceObject, Level, MirrorObject } from '../../types/level';
+import { LaserBeam } from './objects/LaserBeam';
+import { LaserSource } from './objects/LaserSource';
 import { Mirror } from './objects/Mirror';
 
 export interface GameBoardProps {
   /**
-   * Number of rows and columns in the grid (e.g., 5 for a 5x5 grid).
-   * Default is 5.
+   * Active level data model containing grid size and object placement.
+   * Default is level1.
    */
-  gridSize?: number;
+  level?: Level;
 
   /**
    * Padding (in dp) around the game board relative to the outer container.
@@ -32,11 +37,10 @@ export interface GameBoardProps {
 
 /**
  * GameBoard Component
- * Renders a responsive puzzle grid using React Native Skia and handles touch interactions
- * converting screen touch coordinates into grid cell (row, col) coordinates.
+ * Renders a responsive puzzle grid driven by a Level data model.
  */
 export const GameBoard: React.FC<GameBoardProps> = ({
-  gridSize = 5,
+  level = level1,
   boardPadding = 20,
   gridColor = '#333344',
   lineThickness = 1,
@@ -47,8 +51,16 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     height: number;
   }>({ width: 0, height: 0 });
 
-  // Temporary state for single mirror rotation (0°, 90°, 180°, 270°)
-  const [mirrorRotation, setMirrorRotation] = useState<number>(0);
+  // Interactive rotation state map keyed by mirror object ID
+  const [mirrorRotations, setMirrorRotations] = useState<Record<string, number>>(() => {
+    const initial: Record<string, number> = {};
+    level.objects.forEach((obj) => {
+      if (obj.type === 'mirror') {
+        initial[obj.id] = (obj as MirrorObject).rotation;
+      }
+    });
+    return initial;
+  });
 
   // Handle layout measurements of parent container
   const handleLayout = (event: LayoutChangeEvent) => {
@@ -60,35 +72,48 @@ export const GameBoard: React.FC<GameBoardProps> = ({
 
   const { width: containerWidth, height: containerHeight } = containerDimensions;
 
-  // Sizing Calculations:
+  // Sizing Calculations driven by level.gridSize:
+  const gridSize = level.gridSize;
   const availableWidth = Math.max(0, containerWidth - boardPadding * 2);
   const availableHeight = Math.max(0, containerHeight - boardPadding * 2);
   const boardSize = Math.min(availableWidth, availableHeight);
   const cellSize = gridSize > 0 ? boardSize / gridSize : 0;
 
   // Touch Gesture Detection:
-  // Tap gesture converts (event.x, event.y) within boardSize bounds to (row, col)
   const tapGesture = Gesture.Tap()
     .runOnJS(true)
     .onEnd((event) => {
       if (cellSize <= 0) return;
 
-      // Calculate grid cell indices from local touch coordinates
       const col = Math.floor(event.x / cellSize);
       const row = Math.floor(event.y / cellSize);
 
-      // Validate bounds
       if (row >= 0 && row < gridSize && col >= 0 && col < gridSize) {
-        // Handle interaction for object at row 2, col 2 (Mirror)
-        if (row === 2 && col === 2) {
-          setMirrorRotation((prev) => (prev + 90) % 360);
+        // Search level objects for a mirror matching tapped (row, col)
+        const tappedMirror = level.objects.find(
+          (obj): obj is MirrorObject => obj.row === row && obj.col === col && obj.type === 'mirror'
+        );
+
+        if (tappedMirror) {
+          setMirrorRotations((prev) => {
+            const currentRot = prev[tappedMirror.id] ?? tappedMirror.rotation;
+            return {
+              ...prev,
+              [tappedMirror.id]: (currentRot + 90) % 360,
+            };
+          });
         }
       }
     });
 
-  // Generate inner grid lines
-  const gridLines = [];
+  // Calculate laser path using level model and dynamic mirror rotation map
+  const beamSegments = calculateLaserPath({
+    level,
+    mirrorRotations,
+  });
 
+  // Render inner grid lines based on level.gridSize
+  const gridLines = [];
   if (boardSize > 0 && gridSize > 0) {
     for (let i = 1; i < gridSize; i++) {
       const x = i * cellSize;
@@ -117,6 +142,38 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     }
   }
 
+  // Render object components dynamically from level.objects
+  const renderedObjects = level.objects.map((obj) => {
+    if (obj.type === 'source') {
+      const sourceObj = obj as LaserSourceObject;
+      return (
+        <LaserSource
+          key={sourceObj.id}
+          row={sourceObj.row}
+          col={sourceObj.col}
+          cellSize={cellSize}
+          rotation={sourceObj.direction}
+        />
+      );
+    }
+
+    if (obj.type === 'mirror') {
+      const mirrorObj = obj as MirrorObject;
+      const rotation = mirrorRotations[mirrorObj.id] ?? mirrorObj.rotation;
+      return (
+        <Mirror
+          key={mirrorObj.id}
+          row={mirrorObj.row}
+          col={mirrorObj.col}
+          cellSize={cellSize}
+          rotation={rotation}
+        />
+      );
+    }
+
+    return null;
+  });
+
   const boardStyle = { width: boardSize, height: boardSize };
 
   return (
@@ -138,8 +195,15 @@ export const GameBoard: React.FC<GameBoardProps> = ({
               {/* Inner Grid Lines */}
               {gridLines}
 
-              {/* Interactive Mirror at row 2, col 2 */}
-              <Mirror row={2} col={2} cellSize={cellSize} rotation={mirrorRotation} />
+              {/* Layer 1: Laser Beams */}
+              <LaserBeam
+                segments={beamSegments}
+                cellSize={cellSize}
+                boardSize={boardSize}
+              />
+
+              {/* Layer 2: Level Objects */}
+              {renderedObjects}
             </Canvas>
           </View>
         </GestureDetector>
