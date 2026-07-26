@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
-import { LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
+import { LayoutChangeEvent, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { Canvas, Line, Rect } from '@shopify/react-native-skia';
 import { calculateLaserPath } from '../../engine/LaserEngine';
-import { level1 } from '../../levels/level1';
 import { LaserSourceObject, Level, MirrorObject, TargetObject } from '../../types/level';
 import { LaserBeam } from './objects/LaserBeam';
 import { LaserSource } from './objects/LaserSource';
@@ -13,24 +12,38 @@ import { Target } from './objects/Target';
 export interface GameBoardProps {
   /**
    * Active level data model containing grid size and object placement.
-   * Default is level1.
    */
-  level?: Level;
+  level: Level;
 
   /**
-   * Padding (in dp) around the game board relative to the outer container.
+   * Callback triggered when player taps Next Level button upon level completion.
+   */
+  onNextLevel?: () => void;
+
+  /**
+   * Callback triggered to restart current level.
+   */
+  onRestartLevel?: () => void;
+
+  /**
+   * Whether the active level is the final level in progression.
+   */
+  isLastLevel?: boolean;
+
+  /**
+   * Padding (in dp) around the game board relative to outer container.
    * Default is 20.
    */
   boardPadding?: number;
 
   /**
-   * Color of the grid lines.
+   * Color of grid lines.
    * Default is '#333344'.
    */
   gridColor?: string;
 
   /**
-   * Thickness of the grid lines (in dp).
+   * Thickness of grid lines (in dp).
    * Default is 1.
    */
   lineThickness?: number;
@@ -38,10 +51,12 @@ export interface GameBoardProps {
 
 /**
  * GameBoard Component
- * Renders a responsive puzzle grid driven by a Level data model.
+ * Pure rendering component receiving a Level object and displaying board state, objects, laser paths, and completion UI.
  */
 export const GameBoard: React.FC<GameBoardProps> = ({
-  level = level1,
+  level,
+  onNextLevel,
+  isLastLevel = false,
   boardPadding = 20,
   gridColor = '#333344',
   lineThickness = 1,
@@ -224,7 +239,25 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             {/* Level Completion Overlay */}
             {levelCompleted && (
               <View style={styles.completionOverlay}>
-                <Text style={styles.completionText}>✓ LEVEL COMPLETE</Text>
+                <Text style={styles.completionTitle}>
+                  {isLastLevel ? 'CONGRATULATIONS' : '✓ LEVEL COMPLETE'}
+                </Text>
+
+                {isLastLevel ? (
+                  <Text style={styles.congratsSubtitle}>
+                    You completed all levels!
+                  </Text>
+                ) : (
+                  onNextLevel && (
+                    <TouchableOpacity
+                      style={styles.nextButton}
+                      onPress={onNextLevel}
+                      activeOpacity={0.8}
+                    >
+                      <Text style={styles.nextButtonText}>NEXT LEVEL</Text>
+                    </TouchableOpacity>
+                  )
+                )}
               </View>
             )}
           </View>
@@ -247,15 +280,38 @@ const styles = StyleSheet.create({
   },
   completionOverlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(0, 0, 0, 0.75)',
+    backgroundColor: 'rgba(0, 0, 0, 0.8)',
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 10,
+    padding: 16,
   },
-  completionText: {
+  completionTitle: {
     color: '#00E676',
-    fontSize: 26,
+    fontSize: 24,
     fontWeight: 'bold',
     letterSpacing: 2,
+    marginBottom: 16,
+    textAlign: 'center',
+  },
+  congratsSubtitle: {
+    color: '#00E5FF',
+    fontSize: 16,
+    fontWeight: '600',
+    marginTop: 8,
+    textAlign: 'center',
+  },
+  nextButton: {
+    backgroundColor: '#00E676',
+    paddingVertical: 12,
+    paddingHorizontal: 28,
+    borderRadius: 8,
+    marginTop: 8,
+  },
+  nextButtonText: {
+    color: '#000000',
+    fontSize: 16,
+    fontWeight: 'bold',
+    letterSpacing: 1,
   },
 });
