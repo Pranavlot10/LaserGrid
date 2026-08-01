@@ -3,6 +3,7 @@ import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { GameBoard } from '../components/game/GameBoard';
 import { levels } from '../levels';
+import { GameProgressStorage } from '../storage/GameProgressStorage';
 import { Level } from '../types/level';
 
 export interface LevelManagerProps {
@@ -10,6 +11,11 @@ export interface LevelManagerProps {
    * Optional custom levels array. Defaults to game levels list.
    */
   levelList?: Level[];
+
+  /**
+   * Optional initial level ID to start playing from.
+   */
+  initialLevelId?: string;
 
   /**
    * Callback triggered when returning to main menu.
@@ -23,13 +29,27 @@ export interface LevelManagerProps {
  */
 export const LevelManager: React.FC<LevelManagerProps> = ({
   levelList = levels,
+  initialLevelId,
   onReturnToMenu,
 }) => {
-  const [currentLevelIndex, setCurrentLevelIndex] = useState<number>(0);
+  const [currentLevelIndex, setCurrentLevelIndex] = useState<number>(() => {
+    if (initialLevelId) {
+      const idx = levelList.findIndex((l) => l.id === initialLevelId);
+      if (idx !== -1) {
+        return idx;
+      }
+    }
+    const { highestUnlockedLevelIndex } = GameProgressStorage.getProgress();
+    return Math.min(highestUnlockedLevelIndex, levelList.length - 1);
+  });
   const [resetKey, setResetKey] = useState<number>(0);
 
   const currentLevel = levelList[currentLevelIndex] ?? levelList[0];
   const isLastLevel = currentLevelIndex === levelList.length - 1;
+
+  const handleLevelCompleted = (levelId: string) => {
+    GameProgressStorage.markLevelCompleted(levelId);
+  };
 
   const nextLevel = () => {
     if (currentLevelIndex < levelList.length - 1) {
@@ -75,6 +95,7 @@ export const LevelManager: React.FC<LevelManagerProps> = ({
       <GameBoard
         key={`${currentLevel.id}-${resetKey}`}
         level={currentLevel}
+        onLevelCompleted={handleLevelCompleted}
         onNextLevel={nextLevel}
         onRestartLevel={restartLevel}
         onReturnToMenu={onReturnToMenu}

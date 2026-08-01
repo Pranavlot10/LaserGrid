@@ -10,7 +10,9 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Game'>;
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
-export const GameScreen: React.FC<Props> = ({ navigation }) => {
+export const GameScreen: React.FC<Props> = ({ route, navigation }) => {
+  const initialLevelId = route.params?.initialLevelId;
+
   return (
     <SafeAreaView style={styles.container}>
       {/* Background Dot Grid */}
@@ -31,7 +33,10 @@ export const GameScreen: React.FC<Props> = ({ navigation }) => {
         </Svg>
       </View>
 
-      <LevelManager onReturnToMenu={() => navigation.navigate('MainMenu')} />
+      <LevelManager
+        initialLevelId={initialLevelId}
+        onReturnToMenu={() => navigation.navigate('MainMenu')}
+      />
     </SafeAreaView>
   );
 };

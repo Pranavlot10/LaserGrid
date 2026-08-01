@@ -1,5 +1,7 @@
 export type RootStackParamList = {
   MainMenu: undefined;
-  Game: undefined;
+  Game: { initialLevelId?: string } | undefined;
+  LevelSelect: undefined;
   About: undefined;
 };
+

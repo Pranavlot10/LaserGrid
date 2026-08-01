@@ -17,6 +17,11 @@ export interface GameBoardProps {
   level: Level;
 
   /**
+   * Callback triggered when the level completed state transitions to true.
+   */
+  onLevelCompleted?: (levelId: string) => void;
+
+  /**
    * Callback triggered when player taps Next Level button upon level completion.
    */
   onNextLevel?: () => void;
@@ -61,6 +66,7 @@ export interface GameBoardProps {
  */
 export const GameBoard: React.FC<GameBoardProps> = ({
   level,
+  onLevelCompleted,
   onNextLevel,
   onReturnToMenu,
   isLastLevel = false,
@@ -134,6 +140,13 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     level,
     mirrorRotations,
   });
+
+  // Notify parent level completion on transition (levelCompleted === true)
+  React.useEffect(() => {
+    if (levelCompleted && onLevelCompleted) {
+      onLevelCompleted(level.id);
+    }
+  }, [levelCompleted, level.id, onLevelCompleted]);
 
   // Render inner grid lines based on level.gridSize
   const gridLines = [];
