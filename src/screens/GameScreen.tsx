@@ -1,35 +1,40 @@
 import React from 'react';
-import { StyleSheet, View, Dimensions } from 'react-native';
+import { StyleSheet, View, Image } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Circle } from 'react-native-svg';
+import Svg, { Line } from 'react-native-svg';
 import { LevelManager } from '../game/LevelManager';
 import { RootStackParamList } from '../navigation/types';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'Game'>;
+const dotGridPattern = require('../assets/backgrounds/dot-grid.png');
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
+type Props = NativeStackScreenProps<RootStackParamList, 'Game'>;
 
 export const GameScreen: React.FC<Props> = ({ route, navigation }) => {
   const initialLevelId = route.params?.initialLevelId;
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Background Dot Grid */}
+      {/* Background Grid */}
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
+        <Image
+          source={dotGridPattern}
+          style={StyleSheet.absoluteFill}
+          resizeMode="repeat"
+        />
         <Svg width="100%" height="100%">
-          {Array.from({ length: Math.ceil(SCREEN_WIDTH / 40) + 1 }).flatMap((_col, ix) =>
-            Array.from({ length: 25 }).map((_row, iy) => (
-              <Circle
-                key={`g-dot-${ix}-${iy}`}
-                cx={ix * 40}
-                cy={iy * 40}
-                r={1.2}
-                fill="#ffffff"
-                fillOpacity={0.06}
-              />
-            ))
-          )}
+          {Array.from({ length: 11 }).map((_, i) => (
+            <Line
+              key={`g-v-${i}`}
+              x1={i * 40}
+              y1="0"
+              x2={i * 40}
+              y2="100%"
+              stroke="#ffffff"
+              strokeOpacity={0.03}
+              strokeWidth={1}
+            />
+          ))}
         </Svg>
       </View>
 

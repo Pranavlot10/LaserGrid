@@ -5,11 +5,13 @@ import {
   View,
   TouchableOpacity,
   Pressable,
-  Dimensions,
+  Image,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Line, Circle, Path } from 'react-native-svg';
+import Svg, { Line, Path } from 'react-native-svg';
+
+const dotGridPattern = require('../assets/backgrounds/dot-grid.png');
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -21,8 +23,6 @@ import Animated, {
 import { RootStackParamList } from '../navigation/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'MainMenu'>;
-
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 export const MainMenuScreen: React.FC<Props> = ({ navigation }) => {
   // Animation shared values for laser pulses
@@ -92,9 +92,14 @@ export const MainMenuScreen: React.FC<Props> = ({ navigation }) => {
     <SafeAreaView style={styles.container}>
       {/* Background Engineering Grid & Dots */}
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
+        <Image
+          source={dotGridPattern}
+          style={StyleSheet.absoluteFill}
+          resizeMode="repeat"
+        />
         <Svg width="100%" height="100%">
           {/* Vertical Grid Lines */}
-          {Array.from({ length: Math.ceil(SCREEN_WIDTH / 40) + 1 }).map((_, i) => (
+          {Array.from({ length: 11 }).map((_, i) => (
             <Line
               key={`v-${i}`}
               x1={i * 40}
@@ -119,19 +124,6 @@ export const MainMenuScreen: React.FC<Props> = ({ navigation }) => {
               strokeWidth={1}
             />
           ))}
-          {/* Grid Dots */}
-          {Array.from({ length: Math.ceil(SCREEN_WIDTH / 40) + 1 }).flatMap((_col, ix) =>
-            Array.from({ length: 25 }).map((_row, iy) => (
-              <Circle
-                key={`d-${ix}-${iy}`}
-                cx={ix * 40}
-                cy={iy * 40}
-                r={1.2}
-                fill="#909097"
-                fillOpacity={0.2}
-              />
-            ))
-          )}
         </Svg>
       </View>
 
