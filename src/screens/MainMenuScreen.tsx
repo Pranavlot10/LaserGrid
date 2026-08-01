@@ -164,32 +164,32 @@ export const MainMenuScreen: React.FC<Props> = ({ navigation }) => {
           </View>
 
           {/* Laser Beam 1 (Vertical Down 120px) */}
-          <View style={[styles.laserBeamV, { top: 32, height: 120, left: 160 - 1 }]}>
+          <View style={[styles.laserBeamV, styles.laserBeam1]}>
             <Animated.View style={[styles.laserPulseV, animatedPulseV1Style]} />
           </View>
 
           {/* Mirror 1 (Top 152, Left 160) */}
-          <View style={[styles.mirrorContainer, { top: 152, left: 160 - 20 }]}>
-            <View style={[styles.mirrorBlade, { transform: [{ rotate: '45deg' }] }]} />
+          <View style={[styles.mirrorContainer, styles.mirror1Container]}>
+            <View style={[styles.mirrorBlade, styles.mirrorBlade45]} />
           </View>
 
           {/* Laser Beam 2 (Horizontal Right 120px) */}
-          <View style={[styles.laserBeamH, { top: 172 - 1, left: 160, width: 120 }]}>
+          <View style={[styles.laserBeamH, styles.laserBeam2]}>
             <Animated.View style={[styles.laserPulseH, animatedPulseHStyle]} />
           </View>
 
           {/* Mirror 2 (Top 152, Left 280) */}
-          <View style={[styles.mirrorContainer, { top: 152, left: 280 - 20 }]}>
-            <View style={[styles.mirrorBlade, { transform: [{ rotate: '-45deg' }] }]} />
+          <View style={[styles.mirrorContainer, styles.mirror2Container]}>
+            <View style={[styles.mirrorBlade, styles.mirrorBladeNeg45]} />
           </View>
 
           {/* Laser Beam 3 (Vertical Down 140px) */}
-          <View style={[styles.laserBeamV, { top: 172, height: 140, left: 280 - 1 }]}>
+          <View style={[styles.laserBeamV, styles.laserBeam3]}>
             <Animated.View style={[styles.laserPulseV, animatedPulseV2Style]} />
           </View>
 
           {/* Target Node (Top 312, Left 280) */}
-          <View style={[styles.targetNodeContainer, { top: 312 - 20, left: 280 - 20 }]}>
+          <View style={[styles.targetNodeContainer, styles.targetNodePos]}>
             <Animated.View style={[styles.targetNodeRing, animatedTargetStyle]} />
             <View style={styles.targetNodeCore} />
           </View>
@@ -388,6 +388,35 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 5,
   },
+  laserBeam1: {
+    top: 32,
+    height: 120,
+    left: 159,
+  },
+  mirror1Container: {
+    top: 152,
+    left: 140,
+  },
+  mirrorBlade45: {
+    transform: [{ rotate: '45deg' }],
+  },
+  laserBeam2: {
+    top: 171,
+    left: 160,
+    width: 120,
+  },
+  mirror2Container: {
+    top: 152,
+    left: 260,
+  },
+  mirrorBladeNeg45: {
+    transform: [{ rotate: '-45deg' }],
+  },
+  laserBeam3: {
+    top: 172,
+    height: 140,
+    left: 279,
+  },
   targetNodeContainer: {
     position: 'absolute',
     width: 40,
@@ -395,6 +424,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 15,
+  },
+  targetNodePos: {
+    top: 292,
+    left: 260,
   },
   targetNodeRing: {
     position: 'absolute',
