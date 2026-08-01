@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { LayoutChangeEvent, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { Canvas, Line, Rect } from '@shopify/react-native-skia';
+import Svg, { Path } from 'react-native-svg';
 import { calculateLaserPath } from '../../engine/LaserEngine';
 import { LaserSourceObject, Level, MirrorObject, TargetObject } from '../../types/level';
 import { LaserBeam } from './objects/LaserBeam';
@@ -26,6 +27,11 @@ export interface GameBoardProps {
   onRestartLevel?: () => void;
 
   /**
+   * Callback triggered when player completes the final level and returns to main menu.
+   */
+  onReturnToMenu?: () => void;
+
+  /**
    * Whether the active level is the final level in progression.
    */
   isLastLevel?: boolean;
@@ -38,7 +44,7 @@ export interface GameBoardProps {
 
   /**
    * Color of grid lines.
-   * Default is '#333344'.
+   * Default is 'rgba(255, 255, 255, 0.08)'.
    */
   gridColor?: string;
 
@@ -56,9 +62,10 @@ export interface GameBoardProps {
 export const GameBoard: React.FC<GameBoardProps> = ({
   level,
   onNextLevel,
+  onReturnToMenu,
   isLastLevel = false,
   boardPadding = 20,
-  gridColor = '#333344',
+  gridColor = 'rgba(255, 255, 255, 0.08)',
   lineThickness = 1,
 }) => {
   // Store measured dimensions of parent container
@@ -210,7 +217,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     <View style={styles.container} onLayout={handleLayout}>
       {boardSize > 0 && (
         <GestureDetector gesture={tapGesture}>
-          <View style={boardStyle}>
+          <View style={[boardStyle, styles.glassBoardCard]}>
             <Canvas style={styles.canvas}>
               {/* Outer Border Rect */}
               <Rect
@@ -218,7 +225,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 y={0}
                 width={boardSize}
                 height={boardSize}
-                color={gridColor}
+                color="rgba(255, 255, 255, 0.12)"
                 style="stroke"
                 strokeWidth={lineThickness * 2}
               />
@@ -236,28 +243,55 @@ export const GameBoard: React.FC<GameBoardProps> = ({
               {renderedObjects}
             </Canvas>
 
-            {/* Level Completion Overlay */}
+            {/* Level Completion Overlay matching concept-b-gameplay.png */}
             {levelCompleted && (
               <View style={styles.completionOverlay}>
+                {/* Solid Cyan Check Badge */}
+                <View style={styles.checkBadge}>
+                  <Svg width={28} height={28} viewBox="0 0 24 24" fill="#101415">
+                    <Path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+                  </Svg>
+                </View>
+
+                {/* Victory Headline */}
                 <Text style={styles.completionTitle}>
-                  {isLastLevel ? 'CONGRATULATIONS' : '✓ LEVEL COMPLETE'}
+                  {isLastLevel ? 'ALL MISSIONS COMPLETE' : 'LEVEL COMPLETE'}
                 </Text>
 
-                {isLastLevel ? (
-                  <Text style={styles.congratsSubtitle}>
-                    You completed all levels!
-                  </Text>
-                ) : (
-                  onNextLevel && (
+                {/* Action Buttons */}
+                <View style={styles.overlayButtons}>
+                  {isLastLevel ? (
+                    onReturnToMenu && (
+                      <TouchableOpacity
+                        style={styles.primaryOverlayBtn}
+                        onPress={onReturnToMenu}
+                        activeOpacity={0.8}
+                      >
+                        <Text style={styles.primaryOverlayBtnText}>MAIN MENU</Text>
+                      </TouchableOpacity>
+                    )
+                  ) : (
+                    onNextLevel && (
+                      <TouchableOpacity
+                        style={styles.primaryOverlayBtn}
+                        onPress={onNextLevel}
+                        activeOpacity={0.8}
+                      >
+                        <Text style={styles.primaryOverlayBtnText}>NEXT LEVEL</Text>
+                      </TouchableOpacity>
+                    )
+                  )}
+
+                  {onReturnToMenu && !isLastLevel && (
                     <TouchableOpacity
-                      style={styles.nextButton}
-                      onPress={onNextLevel}
+                      style={styles.secondaryOverlayBtn}
+                      onPress={onReturnToMenu}
                       activeOpacity={0.8}
                     >
-                      <Text style={styles.nextButtonText}>NEXT LEVEL</Text>
+                      <Text style={styles.secondaryOverlayBtnText}>RETURN TO MENU</Text>
                     </TouchableOpacity>
-                  )
-                )}
+                  )}
+                </View>
               </View>
             )}
           </View>
@@ -275,43 +309,89 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  glassBoardCard: {
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: 'rgba(16, 20, 21, 0.6)',
+    overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.5,
+    shadowRadius: 16,
+    elevation: 10,
+  },
   canvas: {
     flex: 1,
   },
   completionOverlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+    backgroundColor: 'rgba(16, 20, 21, 0.90)',
     justifyContent: 'center',
     alignItems: 'center',
-    zIndex: 10,
-    padding: 16,
+    zIndex: 50,
+    padding: 24,
+    gap: 16,
+  },
+  checkBadge: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: '#3cddc7',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 8,
+    shadowColor: '#3cddc7',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.5,
+    shadowRadius: 12,
+    elevation: 6,
   },
   completionTitle: {
-    color: '#00E676',
-    fontSize: 24,
-    fontWeight: 'bold',
-    letterSpacing: 2,
-    marginBottom: 16,
+    color: '#E0E3E5',
+    fontSize: 20,
+    fontWeight: '300',
+    letterSpacing: 4,
     textAlign: 'center',
+    marginBottom: 12,
   },
-  congratsSubtitle: {
-    color: '#00E5FF',
-    fontSize: 16,
+  overlayButtons: {
+    width: '100%',
+    maxWidth: 240,
+    gap: 12,
+    alignItems: 'center',
+  },
+  primaryOverlayBtn: {
+    width: '100%',
+    paddingVertical: 14,
+    paddingHorizontal: 24,
+    borderWidth: 1,
+    borderColor: '#44e2cd',
+    backgroundColor: 'rgba(68, 226, 205, 0.08)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#44e2cd',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
+    elevation: 4,
+  },
+  primaryOverlayBtnText: {
+    color: '#44e2cd',
+    fontSize: 12,
     fontWeight: '600',
-    marginTop: 8,
-    textAlign: 'center',
+    letterSpacing: 3,
   },
-  nextButton: {
-    backgroundColor: '#00E676',
-    paddingVertical: 12,
-    paddingHorizontal: 28,
-    borderRadius: 8,
-    marginTop: 8,
+  secondaryOverlayBtn: {
+    width: '100%',
+    paddingVertical: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  nextButtonText: {
-    color: '#000000',
-    fontSize: 16,
-    fontWeight: 'bold',
-    letterSpacing: 1,
+  secondaryOverlayBtnText: {
+    color: '#909097',
+    fontSize: 11,
+    fontWeight: '600',
+    letterSpacing: 2,
   },
 });

@@ -39,7 +39,7 @@ export const Mirror: React.FC<MirrorProps> = ({
   col,
   cellSize,
   rotation = 0,
-  color = '#00E5FF',
+  color = '#FFFFFF',
 }) => {
   // --- POSITION CALCULATIONS ---
   // 1. Calculate top-left origin of the target grid cell (row, col)

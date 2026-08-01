@@ -22,7 +22,7 @@ export const level3: Level = {
       type: 'mirror',
       row: 3,
       col: 3,
-      rotation: 0,
+      rotation: 90,
     },
     {
       id: 'target-3',

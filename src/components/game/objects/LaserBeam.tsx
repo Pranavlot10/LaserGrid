@@ -34,7 +34,7 @@ export const LaserBeam: React.FC<LaserBeamProps> = ({
   segments,
   cellSize,
   boardSize,
-  color = '#FF0055',
+  color = '#44e2cd',
 }) => {
   const nozzleOffset = cellSize * 0.28;
   const glowWidth = Math.max(4, cellSize * 0.12);

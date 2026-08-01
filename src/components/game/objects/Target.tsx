@@ -45,8 +45,8 @@ export const Target: React.FC<TargetProps> = ({
   const coreRadius = cellSize * 0.1;
 
   // Color theme definitions based on active state
-  const outerColor = active ? '#00E676' : '#334E68';
-  const innerColor = active ? '#B9F6CA' : '#243B53';
+  const outerColor = active ? '#44e2cd' : '#334E68';
+  const innerColor = active ? '#62fae3' : '#243B53';
   const coreColor = active ? '#FFFFFF' : '#627D98';
 
   const strokeWidth = Math.max(1.5, cellSize * 0.05);
@@ -59,7 +59,7 @@ export const Target: React.FC<TargetProps> = ({
           cx={centerX}
           cy={centerY}
           r={outerRadius * 1.3}
-          color="#00E676"
+          color="#44e2cd"
           opacity={0.3}
         />
       )}

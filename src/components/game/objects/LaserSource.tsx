@@ -39,7 +39,7 @@ export const LaserSource: React.FC<LaserSourceProps> = ({
   col,
   cellSize,
   rotation = 0,
-  color = '#FF0055',
+  color = '#44e2cd',
 }) => {
   // --- POSITION CALCULATIONS ---
   // 1. Calculate top-left origin of grid cell (row, col)
