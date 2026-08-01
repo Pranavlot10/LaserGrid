@@ -6,6 +6,35 @@ The format follows a simple version-based structure.
 
 ---
 
+# v0.6.0
+
+## Added
+
+- Level Select / Level Archive screen (`src/screens/LevelSelectScreen.tsx`)
+- Persistent local game progress using MMKV (`src/storage/GameProgressStorage.ts`)
+- Level unlock system (Level 1 → Level 2 → Level 3)
+- Replay support for unlocked and completed levels
+- Resume gameplay from highest unlocked level when pressing PLAY MISSION
+
+## Changed
+
+- `LevelManager` updated to support starting from an explicitly selected level ID.
+- Navigation stack updated to support LevelSelect → Game with optional level parameters.
+
+## Fixed
+
+- Level completion persistence previously depended on pressing NEXT LEVEL.
+- Progress is now saved immediately when a puzzle becomes completed.
+- Returning directly to Main Menu after solving a level correctly preserves completion and unlocks the next level.
+
+## Performance
+
+- Removed hundreds of dynamically generated SVG background dots from screen layouts.
+- Replaced them with a lightweight 113-byte repeating PNG dot-grid asset (`src/assets/backgrounds/dot-grid.png`).
+- Preserved visual design while eliminating navigation transition lag across all screens.
+
+---
+
 # v0.5.0
 
 ## Added

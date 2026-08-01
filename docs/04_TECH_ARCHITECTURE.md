@@ -31,6 +31,10 @@ navigation/
 - Stack Navigator (`AppNavigator.tsx`)
 - Navigation Types (`types.ts`)
 
+storage/
+
+- Local Progress Persistence (`GameProgressStorage.ts`)
+
 engine/
 
 - Direction
@@ -62,6 +66,7 @@ components/
 screens/
 
 - Main Menu (`MainMenuScreen.tsx`)
+- Level Select (`LevelSelectScreen.tsx`)
 - Gameplay (`GameScreen.tsx`)
 - About (`AboutScreen.tsx`)
 - Settings (Future)
@@ -74,9 +79,11 @@ App
     ↓
 Main Menu
     ↓
+LevelSelect (or Play Mission)
+    ↓
 GameScreen
     ↓
-LevelManager
+LevelManager  ←→  GameProgressStorage  ←→  MMKV
     ↓
 GameBoard
     ↓
@@ -85,6 +92,27 @@ LaserEngine
 Beam Segments & Completion State
     ↓
 Laser & Object Renderer
+
+---
+
+## Persistence Architecture
+
+GameBoard
+    ↓ completion event
+LevelManager
+    ↓ progression orchestration
+GameProgressStorage
+    ↓
+MMKV
+
+### Persistence Design Rules:
+
+- `GameProgressStorage` abstracts local persistence via MMKV, reading/writing `completedLevelIds` and `highestUnlockedLevelIndex`.
+- `GameBoard` does NOT access persistence directly.
+- `LaserEngine` does NOT access persistence directly.
+- UI Screens do NOT directly manipulate MMKV.
+- `LevelManager` owns progression orchestration and passes level completion events to `GameProgressStorage`.
+- Temporary puzzle state (such as mirror rotations) is never persisted.
 
 ---
 

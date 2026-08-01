@@ -12,11 +12,11 @@ A puzzle game built with React Native and React Native Skia where players rotate
 
 ## Version
 
-v0.5.0
+v0.6.0
 
 ## Development Stage
 
-Main Menu & Application Navigation Flow
+Level Selection & Local Progress Persistence
 
 ---
 
@@ -149,6 +149,26 @@ Main Menu & Application Navigation Flow
 
 ---
 
+## Milestone 12
+
+✅ Level Selection & Local Progress Persistence
+
+- Level Select / Level Archive screen (`LevelSelectScreen.tsx`)
+- Dynamic level listing generated from level registry (`src/levels/index.ts`)
+- Card visual states: UNLOCKED, COMPLETED (`DONE`), and LOCKED (`🔒`)
+- Replay support for unlocked/completed levels
+- PLAY MISSION button resumes gameplay from highest unlocked level
+- MMKV local progress storage service (`GameProgressStorage.ts`)
+- Persisted state: `completedLevelIds` and `highestUnlockedLevelIndex`
+- Progress survives app reload, navigation, and app restart/kill
+- Level 1 → Level 2 → Level 3 unlock progression sequence
+- Immediate completion saving (independent of NEXT LEVEL button navigation)
+- Navigation performance optimization:
+  - Replaced heavy SVG node matrix with a 113-byte repeating PNG dot-grid asset (`src/assets/backgrounds/dot-grid.png`)
+  - Preserved original Concept B Living Puzzle dotted visual identity while eliminating navigation transition lag
+
+---
+
 # Current Architecture
 
 Application & Game Flow
@@ -156,6 +176,8 @@ Application & Game Flow
 App
     ↓
 Main Menu Screen
+    ↓
+Level Select Screen (or Play Mission)
     ↓
 Game Screen (LevelManager)
     ↓
@@ -203,7 +225,12 @@ Pending
 
 src/
 
+assets/
+    backgrounds/
+
 navigation/
+
+storage/
 
 game/
 
@@ -224,6 +251,9 @@ screens/
 Implemented
 
 - Main Menu Navigation
+- Level Select / Level Archive Screen
+- Persistent Progress & Level Unlock Progression
+- Replaying Unlocked/Completed Levels
 - About Screen
 - Laser Source
 - Rotatable Mirror
@@ -237,20 +267,18 @@ Implemented
 
 # Next Milestone
 
-Milestone 12
+Milestone 13
 
-Level Selection
+Next Gameplay Expansion (TBD)
 
 Goals
 
-- Level selection menu screen
-- Select and launch specific unlocked levels
+- TBD
 
 ---
 
 # Future Milestones
 
-- Save Progress (MMKV)
 - Settings Screen
 - Multiple Mirrors per level
 - New Game Objects (Walls, Splitters, Portals)
