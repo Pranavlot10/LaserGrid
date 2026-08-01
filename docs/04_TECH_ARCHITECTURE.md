@@ -20,11 +20,16 @@ Input
 
 Navigation
 
-- React Navigation
+- React Navigation (Native Stack)
 
 ---
 
 ## Folder Responsibilities
+
+navigation/
+
+- Stack Navigator (`AppNavigator.tsx`)
+- Navigation Types (`types.ts`)
 
 engine/
 
@@ -52,19 +57,24 @@ components/
 
 - Board Rendering
 - Object Rendering (Source, Mirror, Target)
-- UI Components
+- UI Components (Button, Overlays)
 
 screens/
 
-- Gameplay
-- Menus
-- Settings
+- Main Menu (`MainMenuScreen.tsx`)
+- Gameplay (`GameScreen.tsx`)
+- About (`AboutScreen.tsx`)
+- Settings (Future)
 
 ---
 
-## Data Flow
+## Data & Navigation Flow
 
-Level
+App
+    ↓
+Main Menu
+    ↓
+GameScreen
     ↓
 LevelManager
     ↓
@@ -80,10 +90,11 @@ Laser & Object Renderer
 
 ## Design Rules
 
-- Game logic must never exist inside UI components.
+- Game logic must never exist inside UI components or navigation screens.
 - Rendering components should never calculate gameplay.
 - Engine calculates game state.
 - UI only renders engine output.
 - Levels are data-driven.
 - Object positions are never hardcoded.
 - Level progression is owned by LevelManager.
+- App navigation is managed by React Navigation Stack Navigator.

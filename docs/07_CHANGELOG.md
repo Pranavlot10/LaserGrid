@@ -6,6 +6,24 @@ The format follows a simple version-based structure.
 
 ---
 
+# v0.5.0
+
+## Added
+
+- Main Menu screen (`src/screens/MainMenuScreen.tsx`)
+- About screen (`src/screens/AboutScreen.tsx`)
+- Game screen (`src/screens/GameScreen.tsx`)
+- App Navigation stack (`src/navigation/AppNavigator.tsx`)
+- Reusable UI Button component (`src/components/ui/Button.tsx`)
+- Return to Main Menu workflow on final level completion
+
+## Improved
+
+- Established React Navigation screen flow (App -> Main Menu -> LevelManager -> GameBoard).
+- Decoupled screen layout from game engine & level progression logic.
+
+---
+
 # v0.4.0
 
 ## Added

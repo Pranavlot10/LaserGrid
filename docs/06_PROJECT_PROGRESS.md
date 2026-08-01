@@ -12,11 +12,11 @@ A puzzle game built with React Native and React Native Skia where players rotate
 
 ## Version
 
-v0.4.0
+v0.5.0
 
 ## Development Stage
 
-Core Gameplay Foundation & Level Progression
+Main Menu & Application Navigation Flow
 
 ---
 
@@ -137,13 +137,27 @@ Core Gameplay Foundation & Level Progression
 
 ---
 
+## Milestone 11
+
+✅ Main Menu & Navigation
+
+- React Navigation stack integration
+- Main Menu screen (`MainMenuScreen.tsx`)
+- About screen (`AboutScreen.tsx`)
+- Play button launching LevelManager
+- Return to Main Menu on final level completion
+
+---
+
 # Current Architecture
 
-Game Flow
+Application & Game Flow
 
-Level
+App
     ↓
-LevelManager
+Main Menu Screen
+    ↓
+Game Screen (LevelManager)
     ↓
 GameBoard
     ↓
@@ -189,6 +203,8 @@ Pending
 
 src/
 
+navigation/
+
 game/
 
 engine/
@@ -207,31 +223,35 @@ screens/
 
 Implemented
 
+- Main Menu Navigation
+- About Screen
 - Laser Source
 - Rotatable Mirror
 - Target Receiver
 - Laser Reflection & Target Hit Detection
 - Level Completion State
 - Multi-Level Progression (Levels 1-3)
+- Return to Main Menu on Completion
 
 ---
 
 # Next Milestone
 
-Milestone 11
+Milestone 12
 
-Level Selection & Save Progress
+Level Selection
 
 Goals
 
-- Level selection menu
-- Save unlocked levels / progress (MMKV)
+- Level selection menu screen
+- Select and launch specific unlocked levels
 
 ---
 
 # Future Milestones
 
-- Main Menu
+- Save Progress (MMKV)
+- Settings Screen
 - Multiple Mirrors per level
 - New Game Objects (Walls, Splitters, Portals)
 - Sound Effects
