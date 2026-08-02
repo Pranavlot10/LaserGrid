@@ -92,55 +92,66 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     return initial;
   });
 
-  // Handle layout measurements of parent container
+  // Handle layout measurements of parent container (ignore sub-pixel noise < 1dp)
   const handleLayout = (event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout;
-    if (width !== containerDimensions.width || height !== containerDimensions.height) {
-      setContainerDimensions({ width, height });
+    if (
+      Math.abs(width - containerDimensions.width) > 1 ||
+      Math.abs(height - containerDimensions.height) > 1
+    ) {
+      setContainerDimensions({ width: Math.floor(width), height: Math.floor(height) });
     }
   };
 
   const { width: containerWidth, height: containerHeight } = containerDimensions;
 
-  // Sizing Calculations driven by level.gridSize:
+  // Sizing Calculations driven by level.gridSize and measured container:
   const gridSize = level.gridSize;
   const availableWidth = Math.max(0, containerWidth - boardPadding * 2);
   const availableHeight = Math.max(0, containerHeight - boardPadding * 2);
-  const boardSize = Math.min(availableWidth, availableHeight);
+
+  // Maximum allowed board size cap (e.g. 600dp) to prevent uncomfortably huge grid cells on large tablet displays
+  const maxBoardCap = 600;
+  const boardSize = Math.floor(Math.min(availableWidth, availableHeight, maxBoardCap));
   const cellSize = gridSize > 0 ? boardSize / gridSize : 0;
 
-  // Touch Gesture Detection:
-  const tapGesture = Gesture.Tap()
-    .runOnJS(true)
-    .onEnd((event) => {
-      if (cellSize <= 0) return;
+  // Touch Gesture Detection (memoized to prevent gesture rebuilds on every render cycle):
+  const tapGesture = React.useMemo(() => {
+    return Gesture.Tap()
+      .runOnJS(true)
+      .onEnd((event) => {
+        if (cellSize <= 0) return;
 
-      const col = Math.floor(event.x / cellSize);
-      const row = Math.floor(event.y / cellSize);
+        const col = Math.floor(event.x / cellSize);
+        const row = Math.floor(event.y / cellSize);
 
-      if (row >= 0 && row < gridSize && col >= 0 && col < gridSize) {
-        // Search level objects for a mirror matching tapped (row, col)
-        const tappedMirror = level.objects.find(
-          (obj): obj is MirrorObject => obj.row === row && obj.col === col && obj.type === 'mirror'
-        );
+        if (row >= 0 && row < gridSize && col >= 0 && col < gridSize) {
+          // Search level objects for a mirror matching tapped (row, col)
+          const tappedMirror = level.objects.find(
+            (obj): obj is MirrorObject => obj.row === row && obj.col === col && obj.type === 'mirror'
+          );
 
-        if (tappedMirror) {
-          setMirrorRotations((prev) => {
-            const currentRot = prev[tappedMirror.id] ?? tappedMirror.rotation;
-            return {
-              ...prev,
-              [tappedMirror.id]: (currentRot + 90) % 360,
-            };
-          });
+          if (tappedMirror) {
+            setMirrorRotations((prev) => {
+              const currentRot = prev[tappedMirror.id] ?? tappedMirror.rotation;
+              return {
+                ...prev,
+                [tappedMirror.id]: (currentRot + 90) % 360,
+              };
+            });
+          }
         }
-      }
-    });
+      });
+  }, [cellSize, gridSize, level.objects]);
 
   // Calculate laser path, target activation map, and overall level completion state using LaserEngine
-  const { segments: beamSegments, targetHitMap, levelCompleted } = calculateLaserPath({
-    level,
-    mirrorRotations,
-  });
+  // Memoized so that physics calculation runs ONLY when level object reference or mirrorRotations change.
+  const { segments: beamSegments, targetHitMap, levelCompleted } = React.useMemo(() => {
+    return calculateLaserPath({
+      level,
+      mirrorRotations,
+    });
+  }, [level, mirrorRotations]);
 
   // Notify parent level completion on transition (levelCompleted === true)
   React.useEffect(() => {
@@ -296,25 +307,27 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                       </TouchableOpacity>
                     )
                   ) : (
-                    onNextLevel && (
-                      <TouchableOpacity
-                        style={styles.primaryOverlayBtn}
-                        onPress={onNextLevel}
-                        activeOpacity={0.8}
-                      >
-                        <Text style={styles.primaryOverlayBtnText}>NEXT LEVEL</Text>
-                      </TouchableOpacity>
-                    )
-                  )}
+                    <>
+                      {onNextLevel && (
+                        <TouchableOpacity
+                          style={styles.primaryOverlayBtn}
+                          onPress={onNextLevel}
+                          activeOpacity={0.8}
+                        >
+                          <Text style={styles.primaryOverlayBtnText}>NEXT LEVEL</Text>
+                        </TouchableOpacity>
+                      )}
 
-                  {onReturnToMenu && !isLastLevel && (
-                    <TouchableOpacity
-                      style={styles.secondaryOverlayBtn}
-                      onPress={onReturnToMenu}
-                      activeOpacity={0.8}
-                    >
-                      <Text style={styles.secondaryOverlayBtnText}>RETURN TO MENU</Text>
-                    </TouchableOpacity>
+                      {onReturnToMenu && (
+                        <TouchableOpacity
+                          style={styles.secondaryOverlayBtn}
+                          onPress={onReturnToMenu}
+                          activeOpacity={0.8}
+                        >
+                          <Text style={styles.secondaryOverlayBtnText}>RETURN TO MENU</Text>
+                        </TouchableOpacity>
+                      )}
+                    </>
                   )}
                 </View>
               </View>
