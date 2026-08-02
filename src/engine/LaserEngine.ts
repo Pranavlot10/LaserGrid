@@ -1,4 +1,10 @@
-import { LaserSourceObject, Level, MirrorObject, TargetObject } from '../types/level';
+import {
+  LaserSourceObject,
+  Level,
+  MirrorObject,
+  TargetObject,
+  WallObject,
+} from '../types/level';
 import { Direction, getDirectionVector } from './Direction';
 import { reflectLaser } from './Reflection';
 
@@ -47,6 +53,7 @@ export function calculateLaserPath(params: CalculateLaserPathParams): LaserEngin
   let mirror: MirrorConfig | undefined = params.mirror;
   let gridSize = params.gridSize ?? 5;
   const targets: TargetObject[] = [];
+  const walls: WallObject[] = [];
 
   // Extract objects configuration from Level object if provided
   if (params.level) {
@@ -78,6 +85,8 @@ export function calculateLaserPath(params: CalculateLaserPathParams): LaserEngin
     params.level.objects.forEach((obj) => {
       if (obj.type === 'target') {
         targets.push(obj as TargetObject);
+      } else if (obj.type === 'wall') {
+        walls.push(obj as WallObject);
       }
     });
   }
@@ -124,8 +133,49 @@ export function calculateLaserPath(params: CalculateLaserPathParams): LaserEngin
       currR = nextR;
       currC = nextC;
 
-      // Check if ray hits mirror
-      if (mirror && currR === mirror.row && currC === mirror.col) {
+      // Check if ray hits a wall
+      const hitWall = walls.find((w) => w.row === currR && w.col === currC);
+      if (hitWall) {
+        segments.push({
+          startRow: segmentStart.row,
+          startCol: segmentStart.col,
+          endRow: currR,
+          endCol: currC,
+          direction: currentDir,
+          isSourceSegment: isFirstSegment,
+          hitsBoardEdge: false,
+        });
+        // Ray stops at wall, no further segment generated
+        hitObject = false;
+        break;
+      }
+
+      // Check if ray hits a mirror (from level objects or legacy single mirror config)
+      let hitMirrorObject: MirrorObject | undefined;
+      let mirrorRotation: number = 0;
+
+      if (params.level) {
+        const found = params.level.objects.find(
+          (obj): obj is MirrorObject =>
+            obj.type === 'mirror' && obj.row === currR && obj.col === currC
+        );
+        if (found) {
+          hitMirrorObject = found;
+          mirrorRotation =
+            params.mirrorRotations?.[found.id] ?? found.rotation;
+        }
+      } else if (mirror && currR === mirror.row && currC === mirror.col) {
+        mirrorRotation = mirror.rotation;
+        hitMirrorObject = {
+          id: 'legacy-mirror',
+          type: 'mirror',
+          row: mirror.row,
+          col: mirror.col,
+          rotation: mirror.rotation,
+        };
+      }
+
+      if (hitMirrorObject) {
         segments.push({
           startRow: segmentStart.row,
           startCol: segmentStart.col,
@@ -137,7 +187,7 @@ export function calculateLaserPath(params: CalculateLaserPathParams): LaserEngin
         });
 
         // Compute new direction after reflection
-        currentDir = reflectLaser(currentDir, mirror.rotation);
+        currentDir = reflectLaser(currentDir, mirrorRotation);
         currentPoint = { row: currR, col: currC };
         isFirstSegment = false;
         hitObject = true;

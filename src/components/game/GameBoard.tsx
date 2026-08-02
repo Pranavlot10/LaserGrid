@@ -9,6 +9,7 @@ import { LaserBeam } from './objects/LaserBeam';
 import { LaserSource } from './objects/LaserSource';
 import { Mirror } from './objects/Mirror';
 import { Target } from './objects/Target';
+import { Wall } from './objects/Wall';
 
 export interface GameBoardProps {
   /**
@@ -217,6 +218,17 @@ export const GameBoard: React.FC<GameBoardProps> = ({
           col={targetObj.col}
           cellSize={cellSize}
           active={isHit}
+        />
+      );
+    }
+
+    if (obj.type === 'wall') {
+      return (
+        <Wall
+          key={obj.id}
+          row={obj.row}
+          col={obj.col}
+          cellSize={cellSize}
         />
       );
     }
