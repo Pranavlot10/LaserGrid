@@ -6,6 +6,29 @@ The format follows a simple version-based structure.
 
 ---
 
+# v0.7.0
+
+## Added
+
+- Wall / Laser Blocker puzzle object (`WallObject` type & `Wall.tsx` Skia renderer)
+- Level 4 introducing the Wall blocker mechanic
+- Level 5 featuring a multi-mirror puzzle with a Wall blocker
+
+## Changed
+
+- Extended `GameObjectType` and `GameObject` union type in `src/types/level.ts` to include `'wall'`.
+- Updated `LaserEngine` cell step traversal to calculate wall collisions and terminate ray propagation at wall cells.
+- Expanded campaign level registry (`src/levels/index.ts`) from 3 to 5 levels.
+
+## Technical
+
+- Wall collisions are calculated exclusively within `LaserEngine`.
+- `Wall.tsx` is presentation-only with zero physics or tap handlers.
+- Level 5 puzzle layout was validated against actual `LaserEngine` and `Reflection` rules across all 8 mirror rotation state permutations.
+- Existing MMKV progress storage (`GameProgressStorage.ts`) and Level Archive (`LevelSelectScreen.tsx`) automatically support the expanded level campaign without architectural changes.
+
+---
+
 # v0.6.0
 
 ## Added

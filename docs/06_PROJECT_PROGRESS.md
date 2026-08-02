@@ -12,11 +12,11 @@ A puzzle game built with React Native and React Native Skia where players rotate
 
 ## Version
 
-v0.6.0
+v0.7.0
 
 ## Development Stage
 
-Level Selection & Local Progress Persistence
+Wall / Laser Blocker Mechanic & Levels 4-5
 
 ---
 
@@ -169,6 +169,24 @@ Level Selection & Local Progress Persistence
 
 ---
 
+## Milestone 13
+
+✅ Wall / Laser Blocker Mechanic
+
+- Strongly typed level model extension (`WallObject`)
+- LaserEngine wall collision traversal logic
+- Laser ray propagation terminates upon entering wall cell (no reflection, rotation, splitting, or transmission)
+- Non-interactive vector Wall renderer (`Wall.tsx`) using React Native Skia
+- Dynamic GameBoard object mapping for wall objects without hardcoded positioning or UI physics
+- Target hit detection naturally handles walls (targets behind walls remain inactive)
+- Level 4 introducing the Wall blocker mechanic
+- Level 5 combining walls with a multi-mirror routing puzzle
+- Automated validation of Level 5 layout against actual LaserEngine and Reflection rules (all 8 mirror state permutations tested)
+- Expanded level registry from 3 to 5 levels (`src/levels/index.ts`)
+- Compatibility with existing MMKV progress system and Level Archive
+
+---
+
 # Current Architecture
 
 Application & Game Flow
@@ -207,11 +225,11 @@ Implemented
 
 ✅ Win/Completion Detection
 
+✅ Multiple Mirrors per level
+
+✅ Walls / Laser Blockers
+
 Pending
-
-⬜ Multiple Mirrors per level
-
-⬜ Walls
 
 ⬜ Splitters
 
@@ -241,6 +259,8 @@ levels/
 types/
 
 components/
+    game/
+        objects/
 
 screens/
 
@@ -258,30 +278,42 @@ Implemented
 - Laser Source
 - Rotatable Mirror
 - Target Receiver
+- Non-Interactive Wall Blocker
 - Laser Reflection & Target Hit Detection
 - Level Completion State
-- Multi-Level Progression (Levels 1-3)
+- Multi-Level Progression (Levels 1-5)
 - Return to Main Menu on Completion
 
 ---
 
 # Next Milestone
 
-Milestone 13
+Milestone 14
 
-Next Gameplay Expansion (TBD)
+Game Board & Puzzle Object Visual Overhaul
 
 Goals
 
-- TBD
+- Adaptive game-board sizing
+- Better vertical board positioning
+- Investigate fit-to-content / camera behaviour
+- Investigate whether pinch zoom is necessary
+- Visual overhaul of game objects:
+  - Laser Source
+  - Mirror
+  - Target
+  - Wall
+  - Laser Beam
+- Enhanced interaction feedback
+- Preserve Concept B / Living Puzzle visual direction
+- Preserve engine/rendering separation
 
 ---
 
 # Future Milestones
 
 - Settings Screen
-- Multiple Mirrors per level
-- New Game Objects (Walls, Splitters, Portals)
+- New Game Objects (Splitters, Portals, Filters)
 - Sound Effects
 - Animations
 - Ads

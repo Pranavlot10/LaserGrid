@@ -60,7 +60,7 @@ types/
 components/
 
 - Board Rendering
-- Object Rendering (Source, Mirror, Target)
+- Object Rendering (Source, Mirror, Target, Wall)
 - UI Components (Button, Overlays)
 
 screens/
@@ -92,6 +92,45 @@ LaserEngine
 Beam Segments & Completion State
     ↓
 Laser & Object Renderer
+
+---
+
+## Puzzle Object Architecture
+
+Level definitions instantiate objects via strongly typed JSON schema (`WallObject`, `MirrorObject`, `LaserSourceObject`, `TargetObject`).
+
+```
+Level Definition
+      ↓
+LevelManager
+      ↓
+GameBoard
+      ↓
+LaserEngine
+      ↓
+Beam Segments
+      ↓
+Skia Renderers
+```
+
+### Wall / Laser Blocker Execution Flow:
+
+Laser ray enters wall cell
+        ↓
+LaserEngine detects WallObject
+        ↓
+Current BeamSegment terminates at wall cell
+        ↓
+No new outgoing ray direction generated
+        ↓
+Ray propagation stops
+
+### Wall Design Rules:
+
+- `LaserEngine` owns all wall collision calculations.
+- `Wall.tsx` is presentation-only (renders a non-interactive dark matte block using React Native Skia).
+- `GameBoard` dynamically renders walls from `level.objects` and ignores touch gestures on wall cells.
+- Targets situated behind walls along a terminated ray path receive no beam segments and remain inactive.
 
 ---
 

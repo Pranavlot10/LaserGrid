@@ -170,6 +170,16 @@ Targets represent energy receivers with two distinct visual states:
 
 ---
 
+## 14.1. Wall Design (Functional First Version)
+
+Walls represent non-interactive laser blockers that absorb incoming laser rays:
+
+- **Visual Style:** Solid dark matte container (`#18222D` fill) with precision outer border (`#334E68` 1.5px stroke) and subtle inner geometric crosshatch lines (`rgba(255, 255, 255, 0.15)`).
+- **Interactivity:** Fully non-interactive; does not respond to touch gestures.
+- **Note:** The current Wall visual is a functional first version and will be refined alongside other puzzle objects during Milestone 14's visual overhaul.
+
+---
+
 ## 15. Buttons
 
 Buttons follow the **Ghost Button** and **Solid Action** paradigms:
